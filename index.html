@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IRS Transfer Planning Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Login Screen -->
+      <div id="login-screen" class="screen active">
+        <div class="login-container">
+          <div class="login-card">
+            <!-- Left Panel - Content -->
+            <div class="login-content-panel">
+              <div class="content-header">
+                <div class="logo">
+                  <div class="logo-icon">
+                    <div class="logo-line"></div>
+                    <div class="logo-line"></div>
+                  </div>
+                  <span class="logo-text">IRS</span>
+                </div>
+                <h1>Welcome Back</h1>
+                <p>Please Enter your Account details</p>
+              </div>
+
+              <div class="bottom-card">
+                <h4>Get your right transfer and right location apply now</h4>
+                <p>
+                  Be among the first employees to experience the easiest way to
+                  plan your career transfers.
+                </p>
+                <div class="user-avatars">
+                  <div class="avatar"></div>
+                  <div class="avatar"></div>
+                  <div class="avatar">+2</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Panel - Form -->
+            <div class="login-form-panel">
+              <form id="login-form">
+                <div class="form-group">
+                  <label for="username">Username</label>
+                  <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="password">Password</label>
+                  <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                  />
+                </div>
+
+                <div class="form-options">
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="remember-me" />
+                    <span class="checkmark"></span>
+                    Keep me logged in
+                  </label>
+                  <a href="#" class="forgot-password">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="login-btn">
+                  <span>Sign In</span>
+                  <i class="fas fa-arrow-right"></i>
+                </button>
+
+                <div class="social-login">
+                  <div class="social-btn google">
+                    <i class="fab fa-google"></i>
+                  </div>
+                  <div class="social-btn github">
+                    <i class="fab fa-github"></i>
+                  </div>
+                  <div class="social-btn facebook">
+                    <i class="fab fa-facebook-f"></i>
+                  </div>
+                </div>
+              </form>
+
+              <div class="demo-credentials">
+                <p><strong>Demo credentials:</strong></p>
+                <p>Username: admin | Password: admin123</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Master Dashboard Screen -->
+      <div id="master-dashboard-screen" class="screen">
+        <div class="dashboard-container">
+          <header class="dashboard-header">
+            <div class="header-left">
+              <h1><i class="fas fa-chart-line"></i> Master Dashboard</h1>
+            </div>
+            <div class="header-right">
+              <span class="user-info">Admin Panel</span>
+              <button id="back-to-employee" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Employee View
+              </button>
+              <button id="master-logout-btn" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+              </button>
+            </div>
+          </header>
+
+          <main class="dashboard-main">
+            <!-- Analytics Overview -->
+            <section class="analytics-overview">
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 id="total-employees">0</h3>
+                    <p>Total Employees</p>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-file-alt"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 id="total-applications">0</h3>
+                    <p>Applications Submitted</p>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 id="unique-states">0</h3>
+                    <p>States Requested</p>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 id="pending-applications">0</h3>
+                    <p>Pending Review</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section">
+              <div class="charts-grid">
+                <!-- Top 5 States Chart -->
+                <div class="chart-card">
+                  <div class="chart-header">
+                    <h3>
+                      <i class="fas fa-chart-bar"></i> Top 5 Requested States
+                    </h3>
+                    <div class="chart-actions">
+                      <button class="chart-btn" onclick="exportChart('states')">
+                        <i class="fas fa-download"></i> Export
+                      </button>
+                    </div>
+                  </div>
+                  <div class="chart-container">
+                    <canvas id="statesChart" width="400" height="300"></canvas>
+                  </div>
+                </div>
+
+                <!-- Top 5 Reasons Chart -->
+                <div class="chart-card">
+                  <div class="chart-header">
+                    <h3><i class="fas fa-chart-pie"></i> Top 5 Reasons</h3>
+                    <div class="chart-actions">
+                      <button
+                        class="chart-btn"
+                        onclick="exportChart('reasons')"
+                      >
+                        <i class="fas fa-download"></i> Export
+                      </button>
+                    </div>
+                  </div>
+                  <div class="chart-container">
+                    <canvas id="reasonsChart" width="400" height="300"></canvas>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Employee Data Table -->
+            <section class="employee-data-section">
+              <div class="section-header">
+                <h2>
+                  <i class="fas fa-table"></i> Employee Transfer Preferences
+                </h2>
+                <div class="table-actions">
+                  <button id="download-all" class="download-btn">
+                    <i class="fas fa-download"></i> Download All Data
+                  </button>
+                  <button id="refresh-data" class="refresh-btn">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-container">
+                <table class="employee-table">
+                  <thead>
+                    <tr>
+                      <th>Employee ID</th>
+                      <th>Name</th>
+                      <th>Current Location</th>
+                      <th>Preferences</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employee-table-body">
+                    <!-- Data will be populated by JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+
+      <!-- Master Dashboard Screen -->
+      <div id="master-dashboard-screen" class="screen">
+        <div class="master-dashboard-container">
+          <header class="master-dashboard-header">
+            <div class="header-left">
+              <h1><i class="fas fa-crown"></i> Master Dashboard</h1>
+              <p>Employee Transfer Preferences Analytics</p>
+            </div>
+            <div class="header-right">
+              <button id="master-logout-btn" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+              </button>
+            </div>
+          </header>
+
+          <main class="master-dashboard-main">
+            <!-- Analytics Overview -->
+            <section class="analytics-overview">
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 id="total-employees">0</h3>
+                    <p>Total Employees</p>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-file-alt"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 id="total-applications">0</h3>
+                    <p>Applications Submitted</p>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 id="unique-states">0</h3>
+                    <p>States Requested</p>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-percentage"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 id="completion-rate">0%</h3>
+                    <p>Completion Rate</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section">
+              <div class="charts-grid">
+                <div class="chart-card">
+                  <div class="chart-header">
+                    <h3>
+                      <i class="fas fa-chart-bar"></i> Top 5 Requested States
+                    </h3>
+                    <div class="chart-actions">
+                      <button class="chart-btn" onclick="exportChart('states')">
+                        <i class="fas fa-download"></i> Export
+                      </button>
+                    </div>
+                  </div>
+                  <div class="chart-container">
+                    <canvas id="statesChart"></canvas>
+                  </div>
+                </div>
+
+                <div class="chart-card">
+                  <div class="chart-header">
+                    <h3><i class="fas fa-chart-pie"></i> Top 5 Reasons</h3>
+                    <div class="chart-actions">
+                      <button
+                        class="chart-btn"
+                        onclick="exportChart('reasons')"
+                      >
+                        <i class="fas fa-download"></i> Export
+                      </button>
+                    </div>
+                  </div>
+                  <div class="chart-container">
+                    <canvas id="reasonsChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Employee Management -->
+            <section class="employee-management">
+              <div class="section-header">
+                <h2><i class="fas fa-users-cog"></i> Employee Management</h2>
+                <div class="section-actions">
+                  <button id="download-all" class="action-btn primary">
+                    <i class="fas fa-download"></i> Download All
+                  </button>
+                  <button id="refresh-data" class="action-btn secondary">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                  </button>
+                </div>
+              </div>
+
+              <div class="employee-filters">
+                <div class="filter-group">
+                  <label for="department-filter">Department:</label>
+                  <select id="department-filter">
+                    <option value="">All Departments</option>
+                    <option value="IT">Information Technology</option>
+                    <option value="HR">Human Resources</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Operations">Operations</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label for="status-filter">Status:</label>
+                  <select id="status-filter">
+                    <option value="">All Status</option>
+                    <option value="completed">Completed</option>
+                    <option value="pending">Pending</option>
+                    <option value="incomplete">Incomplete</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label for="search-employee">Search:</label>
+                  <input
+                    type="text"
+                    id="search-employee"
+                    placeholder="Search by name or ID"
+                  />
+                </div>
+              </div>
+
+              <div class="employee-table-container">
+                <table class="employee-table">
+                  <thead>
+                    <tr>
+                      <th>Employee ID</th>
+                      <th>Name</th>
+                      <th>Department</th>
+                      <th>Current Location</th>
+                      <th>Status</th>
+                      <th>Submitted Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employee-table-body">
+                    <!-- Employee data will be populated here -->
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+
+      <!-- Dashboard Screen -->
+      <div id="dashboard-screen" class="screen">
+        <div class="dashboard-container">
+          <header class="dashboard-header">
+            <div class="header-left">
+              <h1>
+                <i class="fas fa-chart-line"></i> Transfer Planning Dashboard
+              </h1>
+            </div>
+            <div class="header-right">
+              <span class="user-info"
+                >Welcome, <span id="user-name">User</span></span
+              >
+              <button id="master-dashboard-btn" class="master-btn">
+                <i class="fas fa-chart-bar"></i> Master Dashboard
+              </button>
+              <button id="logout-btn" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+              </button>
+            </div>
+          </header>
+
+          <main class="dashboard-main">
+            <!-- User Details Section -->
+            <section class="user-details-section">
+              <h2><i class="fas fa-user"></i> Your Details</h2>
+              <div class="user-details-card">
+                <div class="detail-item">
+                  <label>Name:</label>
+                  <span id="user-full-name">John Doe</span>
+                </div>
+                <div class="detail-item">
+                  <label>Employee ID:</label>
+                  <span id="user-employee-id">EMP001</span>
+                </div>
+                <div class="detail-item">
+                  <label>Current Location:</label>
+                  <span id="user-current-state">Maharashtra</span>
+                </div>
+                <div class="detail-item">
+                  <label>Department:</label>
+                  <span id="user-department">Information Technology</span>
+                </div>
+                <div class="detail-item">
+                  <label>Years of Service:</label>
+                  <span id="user-experience">5 years</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- State Transfer Selection Section -->
+            <section class="transfer-selection-section">
+              <h2>
+                <i class="fas fa-map-marker-alt"></i> Transfer Location
+                Preferences
+              </h2>
+              <p class="section-description">
+                Select your top 5 preferred locations in India for transfer next
+                year and provide reasons for each selection.
+              </p>
+
+              <div class="state-selection-container">
+                <div class="state-item" data-priority="1">
+                  <div class="state-header">
+                    <span class="priority-badge">1</span>
+                    <select class="state-select" required>
+                      <option value="">Select Location</option>
+                      <option value="andhra-pradesh">Andhra Pradesh</option>
+                      <option value="arunachal-pradesh">
+                        Arunachal Pradesh
+                      </option>
+                      <option value="assam">Assam</option>
+                      <option value="bihar">Bihar</option>
+                      <option value="chhattisgarh">Chhattisgarh</option>
+                      <option value="goa">Goa</option>
+                      <option value="gujarat">Gujarat</option>
+                      <option value="haryana">Haryana</option>
+                      <option value="himachal-pradesh">Himachal Pradesh</option>
+                      <option value="jharkhand">Jharkhand</option>
+                      <option value="karnataka">Karnataka</option>
+                      <option value="kerala">Kerala</option>
+                      <option value="madhya-pradesh">Madhya Pradesh</option>
+                      <option value="maharashtra">Maharashtra</option>
+                      <option value="manipur">Manipur</option>
+                      <option value="meghalaya">Meghalaya</option>
+                      <option value="mizoram">Mizoram</option>
+                      <option value="nagaland">Nagaland</option>
+                      <option value="odisha">Odisha</option>
+                      <option value="punjab">Punjab</option>
+                      <option value="rajasthan">Rajasthan</option>
+                      <option value="sikkim">Sikkim</option>
+                      <option value="tamil-nadu">Tamil Nadu</option>
+                      <option value="telangana">Telangana</option>
+                      <option value="tripura">Tripura</option>
+                      <option value="uttar-pradesh">Uttar Pradesh</option>
+                      <option value="uttarakhand">Uttarakhand</option>
+                      <option value="west-bengal">West Bengal</option>
+                      <option value="andaman-nicobar">
+                        Andaman & Nicobar Islands
+                      </option>
+                      <option value="chandigarh">Chandigarh</option>
+                      <option value="dadra-nagar-haveli">
+                        Dadra & Nagar Haveli
+                      </option>
+                      <option value="daman-diu">Daman & Diu</option>
+                      <option value="delhi">Delhi</option>
+                      <option value="jammu-kashmir">Jammu & Kashmir</option>
+                      <option value="ladakh">Ladakh</option>
+                      <option value="lakshadweep">Lakshadweep</option>
+                      <option value="puducherry">Puducherry</option>
+                    </select>
+                  </div>
+                  <div class="reason-input">
+                    <label>Reason for this preference:</label>
+                    <textarea
+                      placeholder="Explain why you want to transfer to this location..."
+                      rows="3"
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="state-item" data-priority="2">
+                  <div class="state-header">
+                    <span class="priority-badge">2</span>
+                    <select class="state-select" required>
+                      <option value="">Select Location</option>
+                      <option value="andhra-pradesh">Andhra Pradesh</option>
+                      <option value="arunachal-pradesh">
+                        Arunachal Pradesh
+                      </option>
+                      <option value="assam">Assam</option>
+                      <option value="bihar">Bihar</option>
+                      <option value="chhattisgarh">Chhattisgarh</option>
+                      <option value="goa">Goa</option>
+                      <option value="gujarat">Gujarat</option>
+                      <option value="haryana">Haryana</option>
+                      <option value="himachal-pradesh">Himachal Pradesh</option>
+                      <option value="jharkhand">Jharkhand</option>
+                      <option value="karnataka">Karnataka</option>
+                      <option value="kerala">Kerala</option>
+                      <option value="madhya-pradesh">Madhya Pradesh</option>
+                      <option value="maharashtra">Maharashtra</option>
+                      <option value="manipur">Manipur</option>
+                      <option value="meghalaya">Meghalaya</option>
+                      <option value="mizoram">Mizoram</option>
+                      <option value="nagaland">Nagaland</option>
+                      <option value="odisha">Odisha</option>
+                      <option value="punjab">Punjab</option>
+                      <option value="rajasthan">Rajasthan</option>
+                      <option value="sikkim">Sikkim</option>
+                      <option value="tamil-nadu">Tamil Nadu</option>
+                      <option value="telangana">Telangana</option>
+                      <option value="tripura">Tripura</option>
+                      <option value="uttar-pradesh">Uttar Pradesh</option>
+                      <option value="uttarakhand">Uttarakhand</option>
+                      <option value="west-bengal">West Bengal</option>
+                      <option value="andaman-nicobar">
+                        Andaman & Nicobar Islands
+                      </option>
+                      <option value="chandigarh">Chandigarh</option>
+                      <option value="dadra-nagar-haveli">
+                        Dadra & Nagar Haveli
+                      </option>
+                      <option value="daman-diu">Daman & Diu</option>
+                      <option value="delhi">Delhi</option>
+                      <option value="jammu-kashmir">Jammu & Kashmir</option>
+                      <option value="ladakh">Ladakh</option>
+                      <option value="lakshadweep">Lakshadweep</option>
+                      <option value="puducherry">Puducherry</option>
+                    </select>
+                  </div>
+                  <div class="reason-input">
+                    <label>Reason for this preference:</label>
+                    <textarea
+                      placeholder="Explain why you want to transfer to this location..."
+                      rows="3"
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="state-item" data-priority="3">
+                  <div class="state-header">
+                    <span class="priority-badge">3</span>
+                    <select class="state-select" required>
+                      <option value="">Select Location</option>
+                      <option value="andhra-pradesh">Andhra Pradesh</option>
+                      <option value="arunachal-pradesh">
+                        Arunachal Pradesh
+                      </option>
+                      <option value="assam">Assam</option>
+                      <option value="bihar">Bihar</option>
+                      <option value="chhattisgarh">Chhattisgarh</option>
+                      <option value="goa">Goa</option>
+                      <option value="gujarat">Gujarat</option>
+                      <option value="haryana">Haryana</option>
+                      <option value="himachal-pradesh">Himachal Pradesh</option>
+                      <option value="jharkhand">Jharkhand</option>
+                      <option value="karnataka">Karnataka</option>
+                      <option value="kerala">Kerala</option>
+                      <option value="madhya-pradesh">Madhya Pradesh</option>
+                      <option value="maharashtra">Maharashtra</option>
+                      <option value="manipur">Manipur</option>
+                      <option value="meghalaya">Meghalaya</option>
+                      <option value="mizoram">Mizoram</option>
+                      <option value="nagaland">Nagaland</option>
+                      <option value="odisha">Odisha</option>
+                      <option value="punjab">Punjab</option>
+                      <option value="rajasthan">Rajasthan</option>
+                      <option value="sikkim">Sikkim</option>
+                      <option value="tamil-nadu">Tamil Nadu</option>
+                      <option value="telangana">Telangana</option>
+                      <option value="tripura">Tripura</option>
+                      <option value="uttar-pradesh">Uttar Pradesh</option>
+                      <option value="uttarakhand">Uttarakhand</option>
+                      <option value="west-bengal">West Bengal</option>
+                      <option value="andaman-nicobar">
+                        Andaman & Nicobar Islands
+                      </option>
+                      <option value="chandigarh">Chandigarh</option>
+                      <option value="dadra-nagar-haveli">
+                        Dadra & Nagar Haveli
+                      </option>
+                      <option value="daman-diu">Daman & Diu</option>
+                      <option value="delhi">Delhi</option>
+                      <option value="jammu-kashmir">Jammu & Kashmir</option>
+                      <option value="ladakh">Ladakh</option>
+                      <option value="lakshadweep">Lakshadweep</option>
+                      <option value="puducherry">Puducherry</option>
+                    </select>
+                  </div>
+                  <div class="reason-input">
+                    <label>Reason for this preference:</label>
+                    <textarea
+                      placeholder="Explain why you want to transfer to this location..."
+                      rows="3"
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="state-item" data-priority="4">
+                  <div class="state-header">
+                    <span class="priority-badge">4</span>
+                    <select class="state-select" required>
+                      <option value="">Select Location</option>
+                      <option value="andhra-pradesh">Andhra Pradesh</option>
+                      <option value="arunachal-pradesh">
+                        Arunachal Pradesh
+                      </option>
+                      <option value="assam">Assam</option>
+                      <option value="bihar">Bihar</option>
+                      <option value="chhattisgarh">Chhattisgarh</option>
+                      <option value="goa">Goa</option>
+                      <option value="gujarat">Gujarat</option>
+                      <option value="haryana">Haryana</option>
+                      <option value="himachal-pradesh">Himachal Pradesh</option>
+                      <option value="jharkhand">Jharkhand</option>
+                      <option value="karnataka">Karnataka</option>
+                      <option value="kerala">Kerala</option>
+                      <option value="madhya-pradesh">Madhya Pradesh</option>
+                      <option value="maharashtra">Maharashtra</option>
+                      <option value="manipur">Manipur</option>
+                      <option value="meghalaya">Meghalaya</option>
+                      <option value="mizoram">Mizoram</option>
+                      <option value="nagaland">Nagaland</option>
+                      <option value="odisha">Odisha</option>
+                      <option value="punjab">Punjab</option>
+                      <option value="rajasthan">Rajasthan</option>
+                      <option value="sikkim">Sikkim</option>
+                      <option value="tamil-nadu">Tamil Nadu</option>
+                      <option value="telangana">Telangana</option>
+                      <option value="tripura">Tripura</option>
+                      <option value="uttar-pradesh">Uttar Pradesh</option>
+                      <option value="uttarakhand">Uttarakhand</option>
+                      <option value="west-bengal">West Bengal</option>
+                      <option value="andaman-nicobar">
+                        Andaman & Nicobar Islands
+                      </option>
+                      <option value="chandigarh">Chandigarh</option>
+                      <option value="dadra-nagar-haveli">
+                        Dadra & Nagar Haveli
+                      </option>
+                      <option value="daman-diu">Daman & Diu</option>
+                      <option value="delhi">Delhi</option>
+                      <option value="jammu-kashmir">Jammu & Kashmir</option>
+                      <option value="ladakh">Ladakh</option>
+                      <option value="lakshadweep">Lakshadweep</option>
+                      <option value="puducherry">Puducherry</option>
+                    </select>
+                  </div>
+                  <div class="reason-input">
+                    <label>Reason for this preference:</label>
+                    <textarea
+                      placeholder="Explain why you want to transfer to this location..."
+                      rows="3"
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="state-item" data-priority="5">
+                  <div class="state-header">
+                    <span class="priority-badge">5</span>
+                    <select class="state-select" required>
+                      <option value="">Select Location</option>
+                      <option value="andhra-pradesh">Andhra Pradesh</option>
+                      <option value="arunachal-pradesh">
+                        Arunachal Pradesh
+                      </option>
+                      <option value="assam">Assam</option>
+                      <option value="bihar">Bihar</option>
+                      <option value="chhattisgarh">Chhattisgarh</option>
+                      <option value="goa">Goa</option>
+                      <option value="gujarat">Gujarat</option>
+                      <option value="haryana">Haryana</option>
+                      <option value="himachal-pradesh">Himachal Pradesh</option>
+                      <option value="jharkhand">Jharkhand</option>
+                      <option value="karnataka">Karnataka</option>
+                      <option value="kerala">Kerala</option>
+                      <option value="madhya-pradesh">Madhya Pradesh</option>
+                      <option value="maharashtra">Maharashtra</option>
+                      <option value="manipur">Manipur</option>
+                      <option value="meghalaya">Meghalaya</option>
+                      <option value="mizoram">Mizoram</option>
+                      <option value="nagaland">Nagaland</option>
+                      <option value="odisha">Odisha</option>
+                      <option value="punjab">Punjab</option>
+                      <option value="rajasthan">Rajasthan</option>
+                      <option value="sikkim">Sikkim</option>
+                      <option value="tamil-nadu">Tamil Nadu</option>
+                      <option value="telangana">Telangana</option>
+                      <option value="tripura">Tripura</option>
+                      <option value="uttar-pradesh">Uttar Pradesh</option>
+                      <option value="uttarakhand">Uttarakhand</option>
+                      <option value="west-bengal">West Bengal</option>
+                      <option value="andaman-nicobar">
+                        Andaman & Nicobar Islands
+                      </option>
+                      <option value="chandigarh">Chandigarh</option>
+                      <option value="dadra-nagar-haveli">
+                        Dadra & Nagar Haveli
+                      </option>
+                      <option value="daman-diu">Daman & Diu</option>
+                      <option value="delhi">Delhi</option>
+                      <option value="jammu-kashmir">Jammu & Kashmir</option>
+                      <option value="ladakh">Ladakh</option>
+                      <option value="lakshadweep">Lakshadweep</option>
+                      <option value="puducherry">Puducherry</option>
+                    </select>
+                  </div>
+                  <div class="reason-input">
+                    <label>Reason for this preference:</label>
+                    <textarea
+                      placeholder="Explain why you want to transfer to this location..."
+                      rows="3"
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-buttons">
+                <button id="save-preferences" class="save-btn">
+                  <i class="fas fa-save"></i> Save Preferences
+                </button>
+                <button id="submit-application" class="submit-btn">
+                  <i class="fas fa-paper-plane"></i> Submit Application
+                </button>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
